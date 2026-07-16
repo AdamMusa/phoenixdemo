@@ -1,35 +1,11 @@
-FROM ghcr.io/railwayapp/nixpacks:ubuntu-1745885067
-
-ENTRYPOINT ["/bin/bash", "-l", "-c"]
-WORKDIR /app/
-
-
-COPY .nixpacks/nixpkgs-c5702bd28cbde41a191a9c2a00501f18941efbd0.nix .nixpacks/nixpkgs-c5702bd28cbde41a191a9c2a00501f18941efbd0.nix
-RUN nix-env -if .nixpacks/nixpkgs-c5702bd28cbde41a191a9c2a00501f18941efbd0.nix && nix-collect-garbage -d
-
-
-ARG ELIXIR_ERL_OPTIONS="+fnu" MIX_ENV="prod" NIXPACKS_METADATA="elixir"
-ENV ELIXIR_ERL_OPTIONS=$ELIXIR_ERL_OPTIONS MIX_ENV=$MIX_ENV NIXPACKS_METADATA=$NIXPACKS_METADATA
-
-# setup phase
-# noop
-
-# install phase
-COPY . /app/.
-RUN  mix local.hex --force
-RUN  mix local.rebar --force
-RUN  mix deps.get --only prod
-
-# build phase
-COPY . /app/.
-RUN  mix compile
-
-
-
-
-
-# start
-COPY . /app
-
-CMD ["mix phx.server"]
-
+FROM elixir:1.17-slim
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential git     && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+ENV MIX_ENV=prod PORT=4000 PHX_SERVER=true
+RUN mix local.hex --force && mix local.rebar --force
+COPY mix.exs ./
+RUN mix deps.get --only prod && mix deps.compile
+COPY . .
+RUN mix compile
+EXPOSE 4000
+CMD ["mix", "phx.server"]
