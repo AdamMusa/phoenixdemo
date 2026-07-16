@@ -1,11 +1,7 @@
 defmodule PhoenixdemoWeb.PageController do
-  use Phoenix.Controller, formats: [:json]
+  use PhoenixdemoWeb, :controller
 
-  def index(conn, _params) do
-    json(conn, %{status: "ok", framework: "Phoenix", powered_by: "Alkimist"})
-  end
-
-  def up(conn, _params) do
-    json(conn, %{up: true})
+  def home(conn, _params) do
+    render(conn, :home)
   end
 end
