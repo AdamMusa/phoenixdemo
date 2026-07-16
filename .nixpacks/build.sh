@@ -1,0 +1,1 @@
+docker build . -f ./.nixpacks/Dockerfile -t 8236a6d8-a93b-4c08-924b-cfa76597b26b --build-arg ELIXIR_ERL_OPTIONS=+fnu --build-arg MIX_ENV=prod --build-arg NIXPACKS_METADATA=elixir
